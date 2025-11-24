@@ -25,21 +25,41 @@ public class CarRentalApp {
 
         System.out.println("\nAvailable Cars:");
         for (int i = 0; i < cars.size(); i++) {
-            System.out.println(i + ": " + cars.get(i));
+            // display starting from 1 for user-friendliness
+            System.out.println((i + 1) + ": " + cars.get(i));
         }
 
-        System.out.print("Select a car by number: ");
+        System.out.print("Select a car by number (1-" + cars.size() + "): ");
         int choice = scanner.nextInt();
-        if (choice < 0 || choice >= cars.size()) {
+        if (choice < 1 || choice > cars.size()) {
             throw new CarNotAvailableException("Invalid car selection.");
         }
 
-        Car selectedCar = cars.get(choice);
+        // convert user choice (1-based) to list index (0-based)
+        Car selectedCar = cars.get(choice - 1);
+
+        // consume leftover newline before reading a full line
+        scanner.nextLine();
+
+        System.out.print("Enter rental start date (YYYY-MM-DD) or press Enter for today: ");
+        String startInput = scanner.nextLine().trim();
+        LocalDate startDate;
+        try {
+            if (startInput.isEmpty()) {
+                startDate = LocalDate.now();
+            } else {
+                startDate = LocalDate.parse(startInput);
+            }
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Invalid date format. Use YYYY-MM-DD.");
+        }
 
         System.out.print("Enter number of rental days: ");
         int days = scanner.nextInt();
+        if (days <= 0) {
+            throw new IllegalArgumentException("Number of rental days must be positive.");
+        }
 
-        LocalDate startDate = LocalDate.now();
         LocalDate endDate = startDate.plusDays(days);
 
         Booking booking = new Booking(customer, selectedCar, startDate, endDate);
